@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天要喝什麼？🍹</title>
+    
+    <!-- 設定 iOS/Android 主畫面圖示 (可以用任何正方形圖片網址替換 href) -->
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3081/3081162.png">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3081/3081162.png">
+
+    <!-- 內嵌 CSS -->
+    <style>
+        /* --- 基礎設定 --- */
+        :root {
+            --bg-color: #f7f9fc;       /* 淡灰藍背景 */
+            --card-bg: #ffffff;        /* 卡片白底 */
+            --primary-color: #8da4d0;  /* 柔和藍 */
+            --accent-color: #ffb7b2;   /* 柔和粉 */
+            --text-color: #4a4a4a;     /* 深灰文字 */
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* 輕柔陰影 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- 主容器 --- */
+        .container {
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        /* --- 標題 --- */
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 40px;
+            font-weight: 700;
+            color: var(--text-color);
+            letter-spacing: 1px;
+        }
+
+        /* --- 按鈕樣式 --- */
+        .draw-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(141, 164, 208, 0.4);
+            transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            font-weight: bold;
+        }
+
+        .draw-btn:hover {
+            background-color: #7a92c0; /* 稍微深一點的藍 */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(141, 164, 208, 0.5);
+        }
+
+        .draw-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* --- 結果卡片區域 --- */
+        .result-area {
+            margin-top: 40px;
+            height: 160px; /* 固定高度避免畫面跳動 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .drink-card {
+            background-color: var(--card-bg);
+            padding: 30px 50px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            border: 2px solid transparent;
+        }
+
+        .drink-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .drink-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        /* 再次抽取的動畫類別 */
+        .pop-animation {
+            animation: none; /* 先移除 */
+        }
+        
+        /* 強制重繪的小技巧 */
+        .drink-card.active {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* --- 動畫關鍵影格 --- */
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* --- 頁腳 --- */
+        .footer {
+            margin-top: 50px;
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>今天要喝什麼？🍹</h1>
+        
+        <button class="draw-btn" id="drawButton">抽一杯飲料</button>
+
+        <div class="result-area" id="resultArea">
+            <!-- 這裡會顯示卡片 -->
+        </div>
+
+        <div class="footer">
+            <p>不知道喝什麼？交給命運吧！</p>
+        </div>
+    </div>
+
+    <!-- 內嵌 JavaScript -->
+    <script>
+        // 1. 準備飲料清單 (名稱 + Emoji)
+        const drinks = [
+            { name: "珍珠奶茶", icon: "🧋" },
+            { name: "鮮奶茶", icon: "🥛" },
+            { name: "美式咖啡", icon: "☕" },
+            { name: "柳橙汁", icon: "🍊" },
+            { name: "氣泡水", icon: "🧊" },
+            { name: "鐵觀音", icon: "🍵" },
+            { name: "拿鐵", icon: "🥛" },
+            { name: "多多綠茶", icon: "🍼" },
+            { name: "四季春", icon: "🍃" },
+            { name: "抹茶拿鐵", icon: "🍵" }
+        ];
+
+        // 2. 抓取 DOM 元素
+        const drawBtn = document.getElementById('drawButton');
+        const resultArea = document.getElementById('resultArea');
+
+        // 3. 定義抽取功能
+        function pickDrink() {
+            // 隨機產生索引
+            const randomIndex = Math.floor(Math.random() * drinks.length);
+            const selectedDrink = drinks[randomIndex];
+
+            // 產生 HTML 卡片結構
+            const cardHTML = `
+                <div class="drink-card active">
+                    <div class="drink-icon">${selectedDrink.icon}</div>
+                    <div class="drink-name">${selectedDrink.name}</div>
+                </div>
+            `;
+
+            // 渲染到畫面
+            resultArea.innerHTML = cardHTML;
+        }
+
+        // 4. 綁定按鈕事件
+        drawBtn.addEventListener('click', pickDrink);
+
+    </script>
+</body>
+</html>
